@@ -1,0 +1,167 @@
+{
+  "version": "1.0.0",
+  "upstream_sha256": "3137b68d194aa40d00a7f4acfc181a3d31ed46f51fb1040c3edd1625a1b0bbee",
+  "protocol": "2.0.4",
+  "prompts": [
+    {
+      "id": "zh-qa-01",
+      "category": "qa",
+      "prompt": "请用中文向第一次使用大模型的同事解释首输出时间和总输出吞吐的区别，并各举一个使用例子。回答不超过220字。"
+    },
+    {
+      "id": "zh-document-01",
+      "category": "document",
+      "prompt": "请仅依据以下材料回答。\n材料\n工单A17于6月3日创建，原计划6月7日完成。6月5日评审将截止日改为6月10日，负责人由李青调整为王宁。6月6日确认范围保持三项。\n任务\n返回当前负责人和截止日，只输出JSON，键为owner、deadline。"
+    },
+    {
+      "id": "zh-summary-01",
+      "category": "summary",
+      "prompt": "材料\n会议决定由林浩在周五前完成接口联调，陈雨负责准备20条测试样本。性能回归安排在下周一，发布日暂未确定。\n任务\n请写成三行摘要，每行以一个短句表达事项，总计不超过160字。"
+    },
+    {
+      "id": "zh-structured-01",
+      "category": "structured",
+      "prompt": "订单编号731，客户周岚，购买笔记本2本，单价18.5元，已付款。只输出JSON，键为id、customer、qty、unit_price、paid。"
+    },
+    {
+      "id": "zh-qa-02",
+      "category": "qa",
+      "prompt": "某服务只能同时执行2个请求，4位用户同时提交各需10秒的请求。忽略网络及切换开销，采用先到先服务。请说明前两位与后两位用户的完成时间，以及增加客户端并发可能带来的影响。"
+    },
+    {
+      "id": "zh-document-02",
+      "category": "document",
+      "prompt": "请仅依据以下材料回答。\n材料\n仓库甲有键盘12个、鼠标18个。仓库乙有键盘8个、鼠标7个。随后甲仓发出键盘3个，乙仓收到鼠标5个。\n任务\n返回最终键盘和鼠标总数，只输出JSON，键为keyboards、mice。"
+    },
+    {
+      "id": "zh-summary-02",
+      "category": "summary",
+      "prompt": "材料\n10:02监控发现响应时间上升。10:05定位到缓存容量不足，10:10降低并发后恢复。期间4个请求超时，服务未重启。后续计划重新评估缓存预算。\n任务\n请写成一段不超过140字的摘要，包含原因、处理、影响和后续行动。"
+    },
+    {
+      "id": "zh-structured-02",
+      "category": "structured",
+      "prompt": "将以下CSV转为JSON数组，qty和price为数字。只输出JSON。\nname,qty,price\n笔,3,2.5\n本,2,8"
+    },
+    {
+      "id": "zh-qa-03",
+      "category": "qa",
+      "prompt": "配置A用100个输出token，配置B用800个输出token。B测得总吞吐更高。请说明能否只凭这个结果认定B更快，以及怎样补做公平比较。"
+    },
+    {
+      "id": "zh-document-03",
+      "category": "document",
+      "prompt": "请仅依据以下材料回答。\n材料\n服务A维护窗口为周二22:00至23:00。服务B为周三01:00至02:30。服务C原定周三01:00，后改为周四03:00至04:00。\n任务\n返回服务C最新维护日、开始、结束，只输出JSON，键为day、start、end。"
+    },
+    {
+      "id": "zh-summary-03",
+      "category": "summary",
+      "prompt": "材料\n同样的输入输出长度和C4并发下，A三轮吞吐为80、82、81，B为84、85、86 token/s。两者请求全部完成。B的首正文P90从A的1.8秒升至2.1秒。\n任务\n请用不超过150字总结B相对A的结果和取舍。"
+    },
+    {
+      "id": "zh-structured-03",
+      "category": "structured",
+      "prompt": "修复下列JSON，只输出修复结果。{'name':'测试','enabled':True,'ports':[80,443,],}"
+    },
+    {
+      "id": "zh-qa-04",
+      "category": "qa",
+      "prompt": "两次请求具有相同的长前缀，第二次首输出明显更快。请列出一种可能原因、应收集的证据和比较两个配置时应固定的条件。"
+    },
+    {
+      "id": "zh-document-04",
+      "category": "document",
+      "prompt": "请仅依据以下材料回答。\n材料\n项目总预算120000元。服务器费用72000元，网络费用18000元，测试费用12000元。另有一项尚未批准的采购申请9000元，暂不计入已支出。\n任务\n只输出JSON，键为spent和remaining，以元为单位。"
+    },
+    {
+      "id": "zh-summary-04",
+      "category": "summary",
+      "prompt": "材料\n本次版本增加按题型查看报告，修复截断请求从评分分母中消失的问题，并支持导出逐请求CSV。历史原始数据采用原格式保存。\n任务\n请用不超过120字总结本次版本的三项功能变化。"
+    },
+    {
+      "id": "zh-structured-04",
+      "category": "structured",
+      "prompt": "记录为A成功、B失败、A成功、B成功、A失败。只输出JSON，以A、B为键，每项包含success和failed。"
+    },
+    {
+      "id": "zh-qa-05",
+      "category": "qa",
+      "prompt": "一个聊天服务2秒后开始持续输出，20秒后结束；另一个20秒后一次返回完整答案。两者内容相同。请解释用户体验的差别，并列出两个应记录的延迟指标。"
+    },
+    {
+      "id": "zh-document-05",
+      "category": "document",
+      "prompt": "请仅依据以下材料回答。\n材料\nR1完成64个请求，无异常。R2发出64个，62个完成，2个超时。R3完成64个，无异常。三轮服务重启数均为0。\n任务\n只输出JSON，键为timeout_round、timeout_count、restarts。"
+    },
+    {
+      "id": "zh-summary-05",
+      "category": "summary",
+      "prompt": "材料\n甲用户希望首字更快。乙用户关注同时访问的总处理量。丙用户反馈长文摘要偶尔被截断。团队决定分别测试延迟、并发吞吐与输出预算。\n任务\n请输出三行，每行对应一个问题及其测试动作，总计不超过150字。"
+    },
+    {
+      "id": "zh-structured-05",
+      "category": "structured",
+      "prompt": "任务如下：甲优先级2且未完成，乙优先级1且已完成，丙优先级3且未完成，丁优先级1且未完成。只输出未完成任务名的JSON数组，优先级数字从小到大排列。"
+    },
+    {
+      "id": "zh-qa-06",
+      "category": "qa",
+      "prompt": "一台机器可用内存为128GiB，权重占90GiB，缓存占20GiB，工作区占10GiB，其他进程占6GiB。请计算剩余空间并解释为什么只看权重大小不足以判断部署余量。"
+    },
+    {
+      "id": "zh-document-06",
+      "category": "document",
+      "prompt": "请仅依据以下材料回答。\n材料\n常规发货使用标准物流。订单金额超过5000元可使用加急物流。含电池商品统一使用陆运，即使金额超过5000元也适用。订单X金额8000元，包含电池。\n任务\n只输出JSON，键为order和shipping。"
+    },
+    {
+      "id": "zh-summary-06",
+      "category": "summary",
+      "prompt": "材料\n目前下载校验、启动和单请求生成均已通过。四路并发测试计划明天进行。长时间稳定性尚未开始。对外演示日期待确定。\n任务\n请用不超过120字总结已完成和待完成工作。"
+    },
+    {
+      "id": "zh-structured-06",
+      "category": "structured",
+      "prompt": "把“资产编号M9，内存128GB，负责人未知”转为JSON，键为asset_id、memory_gb、owner，未知值使用null。只输出JSON。"
+    },
+    {
+      "id": "zh-qa-07",
+      "category": "qa",
+      "prompt": "40个请求中有4个超时，其余36个完成，完成的请求中32个满足全部评分规则。请用JSON只输出complete_rate和full_pass_rate两个字段，使用0到1小数。"
+    },
+    {
+      "id": "zh-document-07",
+      "category": "document",
+      "prompt": "请仅依据以下材料回答。\n材料\n设备M7登记有128GB内存和4TB磁盘。登记表未提供GPU型号，网络标注为双端口。\n任务\n只输出JSON，键为memory、disk、gpu，其中缺失信息使用null。"
+    },
+    {
+      "id": "zh-summary-07",
+      "category": "summary",
+      "prompt": "材料\n交接包包含固定模型版本、镜像摘要、启动命令、测试报告和原始结果。接收方需要先核对摘要，再在目标环境验证启动与停止。管理员凭据通过独立渠道交接。\n任务\n请用不超过140字概括交接包内容、验证顺序和凭据处理。"
+    },
+    {
+      "id": "zh-structured-07",
+      "category": "structured",
+      "prompt": "实现Python函数 merge_intervals(intervals)，合并所有重叠或端点相接的闭区间，按起点升序返回二维列表。支持空列表。只输出一个python代码块。"
+    },
+    {
+      "id": "zh-qa-08",
+      "category": "qa",
+      "prompt": "同一配置三次总吞吐为40、50、45 token/s。请用JSON只输出median和range两个字段，range为从最小值到最大值的数组。"
+    },
+    {
+      "id": "zh-document-08",
+      "category": "document",
+      "prompt": "请仅依据以下材料回答。\n材料\n部署记录依次为：09:00校验文件，09:20启动服务，09:28服务就绪，09:30开始预热，09:35开始正式测试，09:50结束。\n任务\n只输出JSON，键为ready_to_test_minutes和formal_minutes。"
+    },
+    {
+      "id": "zh-summary-08",
+      "category": "summary",
+      "prompt": "材料\n本轮只在单机C1和C2上测试了短输入任务，各跑三轮。所有请求完成且结果稳定。C4、C8、长上下文和持续运行需要后续验证。\n任务\n请写一段不超过140字的结论，准确说明已验证范围和后续项目。"
+    },
+    {
+      "id": "zh-structured-08",
+      "category": "structured",
+      "prompt": "实现Python函数 unique_in_order(items)，返回按首次出现顺序去重的整数列表，支持负数和空列表。只输出一个python代码块。"
+    }
+  ]
+}
