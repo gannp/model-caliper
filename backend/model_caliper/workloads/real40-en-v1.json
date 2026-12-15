@@ -1,0 +1,207 @@
+{
+  "version": "1.1",
+  "upstream_sha256": "1620db29982ce674907b938d2208f1bb03494c528a53d9d04f511de0f3f8a2ef",
+  "protocol": "2.0.4",
+  "prompts": [
+    {
+      "id": "code1",
+      "category": "coding",
+      "prompt": "Write a Python function merge_intervals(intervals) that merges overlapping [start, end] intervals and returns the merged list sorted by start. Return only one ```python code block."
+    },
+    {
+      "id": "reason1",
+      "category": "reasoning",
+      "prompt": "Ana is twice as old as Ben. In 6 years Ana will be 1.5 times Ben's age. How old is Ben now?\n\nGive your final answer on the last line exactly as: ANSWER: <answer>"
+    },
+    {
+      "id": "json1",
+      "category": "json",
+      "prompt": "Extract into a JSON object with keys invoice_id (integer), customer (string), issued (ISO date string), amount (number), due_days (integer):\n\n\"Invoice 4471 was issued to Marta Ruiz on 2026-03-14 for $1,250.50, due in 30 days.\"\n\nOutput only the JSON, no prose, no code fences."
+    },
+    {
+      "id": "html1",
+      "category": "html",
+      "prompt": "Write a complete HTML5 page: a <header> containing an <h1> that reads Spark Bench and a <nav> with three links (Home, Results, Method), then a <main> containing a <section id=\"summary\"> with one paragraph.\n\nOutput only the HTML."
+    },
+    {
+      "id": "prose1",
+      "category": "prose",
+      "prompt": "Explain what tensor parallelism is to a smart high-school student, in 120 to 180 words."
+    },
+    {
+      "id": "story1",
+      "category": "narrative",
+      "prompt": "Write a 150 to 250 word short story in first person that includes the words lantern, ledger and thunder, contains at least two lines of dialogue, and ends with a twist."
+    },
+    {
+      "id": "sum1",
+      "category": "summary",
+      "prompt": "Summarize the following notes in exactly 3 bullet points, each one sentence.\n\n---\n# Example bench notes — synthetic worklog\n\nNode: example-node (unit B), accelerator GB10, 128 GB unified memory, NVMe 3.7 TB.\nFirmware 1.4.2; NVIDIA driver 580.xx; container runtime: docker 27.\n\n## Goal\n\nFind a stable serving configuration for a 27B NVFP4 checkpoint that keeps single-user\nlatency under 350 ms TTFT while sustaining at least 45 tok/s median decode on real\nprompts, without dropping quality. We had three candidate stacks: stock SGLang,\nSGLang plus the DFlash2 speculative draft, and Unsloth EAGLE adaptive v0.5.19.\n\n## Method notes\n\n- Always drop the page cache before the first weight load; otherwise the \"cold load\"\n  number is meaningless because the previous run's weights are still resident.\n- Warm the API path with two throwaway requests before timing anything. The first\n  request after server start pays tokenizer warmup and CUDA graph capture.\n- Pin GenAI-Perf to one version per comparison batch. A minor release changed the CSV\n  column names once and quietly broke our import script for a whole afternoon.\n- Keep thinking mode OFF for latency comparisons. With thinking ON the decode length\n  varies by 5-10x between runs even at temperature 0, and medians become unstable.\n- Record the ambient temperature and the fan curve. Throttling at 82 C cost us 9%\n  decode throughput once and it took two hours to find out why.\n\n## Observations, in order\n\n1. Stock SGLang, fp8 KV cache, mem-fraction 0.70: TTFT median 0.21 s, decode 52 tok/s\n   at C1. Stable across five restarts. This became the baseline.\n2. DFlash2 draft, 12 draft tokens: decode jumped to 56-58 tok/s but TTFT rose to\n   0.26-0.31 s because the draft head must be scheduled before the first token.\n   Acceptance rate on real prompts: 0.61-0.68, highest on code and JSON, lowest on\n   prose. Retuning chunked-prefill from 2048 to 4096 recovered about half the TTFT.\n3. Unsloth EAGLE v0.5.19: decode 55 tok/s, TTFT 0.24 s, but the container image is\n   pinned to an older SGLang with a radix-cache bug under prefix reuse. Fine for a\n   clean benchmark loop, wrong for production traffic with shared prefixes.\n4. Prefix caching OFF for all lanes. With radix cache ON the second pass of the same\n   40 prompts inflated decode by 22% and made lanes incomparable.\n5. Aggregate tok/s at C4 is NOT 4x the C1 number; on this box it plateaus around\n   2.3x because prefill and decode contend for the same memory bandwidth.\n\n## Mistakes we made (so you do not repeat them)\n\n- Timed a run with the monitoring dashboard refreshing every 2 s in a browser on the\n  same control network. The WebSocket traffic added 4-8 ms jitter to TTFT.\n- Trusted completion_tokens from a server that counted reasoning tokens into the\n  total while our harness also counted them; decode tok/s was inflated by ~7%.\n- Compared a Monday run against a Friday run without checking that a background\n  model download had been running on the same NVMe on Friday.\n\n## Open items\n\n- 300K-context prefill stress on the four-node TP4 layout is still unmeasured.\n- The C16 saturation point on this node lands at roughly 3.1x aggregate; the\n  KV pool runs out before the compute does, which argues for fp8 KV everywhere.\n- Need one long-run (45 min) stability pass per candidate before sign-off.\n"
+    },
+    {
+      "id": "fmt1",
+      "category": "format",
+      "prompt": "List exactly 7 prime numbers greater than 50, one per line, ascending. Output nothing else."
+    },
+    {
+      "id": "code2",
+      "category": "coding",
+      "prompt": "Write a Python function parse_duration(s) that converts strings like '1h30m15s', '45s', '2h', '3m', '1h1s' into total seconds (int). Units may be omitted but always appear in h, m, s order. Return only one ```python code block."
+    },
+    {
+      "id": "reason2",
+      "category": "reasoning",
+      "prompt": "A fair coin is flipped 4 times. What is the probability of exactly 2 heads? Give a fraction in lowest terms.\n\nGive your final answer on the last line exactly as: ANSWER: <answer>"
+    },
+    {
+      "id": "json2",
+      "category": "json",
+      "prompt": "Convert this CSV to a JSON array of objects with numeric qty and price:\n\nname,qty,price\napple,3,0.5\npear,2,0.75\n\nOutput only the JSON, no prose, no code fences."
+    },
+    {
+      "id": "html2",
+      "category": "html",
+      "prompt": "Write an HTML <table> with a <thead> row of Lane, Decode tok/s, TTFT s and a <tbody> with two rows: NVFP4, 64.0, 1.54 and EXL3, 61.5, 0.52.\n\nOutput only the HTML."
+    },
+    {
+      "id": "prose2",
+      "category": "prose",
+      "prompt": "Write a product description of 80 to 120 words for a compact AI workstation with 128 GB of unified memory. Do not use the words revolutionary, game-changing, or unleash."
+    },
+    {
+      "id": "story2",
+      "category": "narrative",
+      "prompt": "Write a 120 to 200 word fable with a talking fox. State the moral in the final sentence, starting with the word Moral:"
+    },
+    {
+      "id": "sum2",
+      "category": "summary",
+      "prompt": "Summarize the following report in one paragraph of at most 80 words.\n\n---\n# Qwen3.8-27B-NVFP4 deployment performance report (unit C, example)\n\nDate: 2026-01-01. Suite: example-delivery 1.0.0, GenAI-Perf 0.0.16, three runs per\nscenario, medians reported. Hardware: one lab workstation (GB10, 128 GB unified memory),\nNVMe local weights, control network isolated from the measurement client.\n\n## Configuration under test\n\nSGLang 0.5.16 with the DFlash2 speculative draft (12 draft tokens, unquantized draft\nhead), fp8 KV cache, mem-fraction-static 0.70, chunked prefill 4096, context length\n262144, thinking off, prefix caching off. Image digest pinned in the run manifest.\n\n## Scenario results (medians of three rounds)\n\n| Scenario | Condition | TTFT p50 | TPOT p50 | Aggregate output |\n|---|---|---:|---:|---:|\n| D1 latency | C1, 512 in, 128 out | 0.18 s | 11.2 ms | 88 tok/s |\n| D2 chat | C4, 2048 in, 256 out | 0.31 s | 14.8 ms | 246 tok/s |\n| D3 chat | C8, 2048 in, 256 out | 0.58 s | 19.1 ms | 388 tok/s |\n| D4 prefill | C1, 8192 in, 128 out | 1.94 s | 11.0 ms | 89 tok/s |\n| D5 decode | C4, 512 in, 1024 out | 0.27 s | 13.6 ms | 271 tok/s |\n| D6 saturation | C16, 2048 in, 256 out | 1.71 s | 31.4 ms | 462 tok/s |\n\nError rate was zero on every scenario except one D6 round with 2 timeouts out of\n320 requests (0.6%), caused by a KV-pool flush colliding with the request queue.\nNo OOM, no restart, memory peak 96 GB of 128 GB.\n\n## Reading the numbers\n\nD4 shows prefill cost clearly: 8192 input tokens at C1 cost 1.94 s to first token,\nwhich decomposes into roughly 1.7 s of prefill compute and 0.24 s of queueing and\ndraft scheduling. That number is the reason the chat API in front of this deployment\nshould cap prefill chunks for interactive requests.\n\nD6 is the knee of the curve. Between C8 and C16 aggregate output only grew 19%\nwhile TPOT degraded 64%. For batch workloads that is still a win; for interactive\ntraffic the scheduler should cap admitted concurrency near 8-10 per node.\n\n## Against the baseline (stock SGLang, no draft)\n\nTTFT regressed 19-43% depending on scenario (draft scheduling before the first\ntoken), decode improved 8-11% on C1-C4, and at C16 the draft stopped paying for\nitself: acceptance rate fell to 0.41 and TPOT matched the non-speculative build.\nThe deployed choice keeps the draft enabled and admits it is the wrong trade for\nC16-style batch saturation.\n\n## Known caveats\n\n- Synthetic token distributions understate prefill variance on real documents.\n- The measurement client ran on the same NVMe as the weights; a client on a second\n  node over QSFP measured 2-3% better TPOT on D5.\n- Quality was not graded by this suite; the real40 category harness covers it.\n\n## Recommendation\n\nShip DFlash2 with chunked prefill 4096 for interactive lanes, route saturation-style\nbatch traffic to the non-speculative build if capacity allows, and re-run this\nmatrix after the next SGLang release before believing any single-digit regression.\n"
+    },
+    {
+      "id": "fmt2",
+      "category": "format",
+      "prompt": "Output a markdown table with the columns Lane | Context | KV pool and two rows: NVFP4 with 262,144 and 295,230; EXL3 with 1,048,576 and 1,396,551. Output nothing else."
+    },
+    {
+      "id": "code3",
+      "category": "coding",
+      "prompt": "Write a Python function top_k_frequent(words, k) returning the k most frequent words, most frequent first; ties broken alphabetically. Return only one ```python code block."
+    },
+    {
+      "id": "reason3",
+      "category": "reasoning",
+      "prompt": "Five runners finish a race. Dee finishes before Eve but after Cal. Bo finishes last. Al finishes before Cal. Who finishes third?\n\nGive your final answer on the last line exactly as: ANSWER: <answer>"
+    },
+    {
+      "id": "json3",
+      "category": "json",
+      "prompt": "Fix this invalid JSON and output only the corrected JSON:\n\n{'user': 'sam', 'tags': ['a', 'b',], 'active': True}\n\nOutput only the JSON, no prose, no code fences."
+    },
+    {
+      "id": "html3",
+      "category": "html",
+      "prompt": "Write an HTML <form> with: a required email input with id=\"email\", a <select id=\"lane\"> with the options NVFP4 and EXL3, a <textarea id=\"notes\">, and a submit <button>.\n\nOutput only the HTML."
+    },
+    {
+      "id": "prose3",
+      "category": "prose",
+      "prompt": "Write a professional email under 150 words politely declining a meeting request and proposing two specific alternative times next week."
+    },
+    {
+      "id": "story3",
+      "category": "narrative",
+      "prompt": "Write a 200 to 300 word scene: two engineers arguing at 2 a.m. about a benchmark result. Mostly dialogue; no narration longer than one sentence at a time."
+    },
+    {
+      "id": "sum3",
+      "category": "summary",
+      "prompt": "In exactly two sentences, summarize what the following text says about quality.\n\n---\n[Article paste for summarization benchmarking — saved 2026-03, formatting preserved]\n\nWhy your model benchmark probably says nothing about quality\n\nEveryone in the inference serving world can quote tokens-per-second now. Fewer\npeople can tell you what those tokens are worth. The uncomfortable truth of\ndeployment engineering is that speed and quality are not independent axes you can\noptimize separately: almost every trick that makes a model faster trades some\namount of quality, and most teams never measure which side of the trade they\nlanded on.\n\nStart with quantization, the most common speed lever. Cutting weights to 4-bit\nroughly halves memory traffic, which on a memory-bound decode loop is most of your\nspeedup. The error it introduces is not uniform: it concentrates in the tails of\nthe weight distribution, which is exactly where rare tokens and unusual reasoning\nsteps live. Teams routinely validate quantized checkpoints with perplexity on a\nheld-out set, see a 0.3% delta, and declare victory. Perplexity is an average over\na corpus; a 0.3% average can hide a 30% degradation on the 1% of inputs your\nproduct actually cares about. The right check is task-level: run your real prompts,\ngrade the outputs, and compare against the full-precision build on the same\nprompts with the same sampling.\n\nSpeculative decoding is the second lever, and it has a subtler quality story. The\ndraft model proposes, the target model verifies, so in theory the output\ndistribution is identical to the target's — rejection sampling guarantees it. In\npractice the guarantee holds only if the verification is exact and the\nimplementation is correct. Bugs in the acceptance test, mismatched tokenizers\nbetween draft and target, and temperature handling in the verify step are\nrecurring, documented failure modes across serving frameworks. When your spec-dec\nthroughput looks too good, run an exact-match audit against the non-speculative\nbuild at temperature 0: identical prompts must produce identical outputs. If they\ndo not, you are measuring the bug.\n\nThe third lever is sampling defaults. Temperature 0 is not \"no sampling\" for every\nbackend, top-p interacts with vocabulary truncation, and repetition penalties were\ntuned for a different era of models. A serving stack that silently applies its own\n\"preferred sampling params\" over the ones your evaluation harness sent will make\nevery quality number you collected upstream meaningless. Pin the sampling in the\nrequest, verify it in the response logs, and treat any server-side default as a\nbug until proven otherwise.\n\nWhat does measuring quality actually look like when you cannot afford a human\npanel for every deploy? The pragmatic answer used across several serious teams is\na tiered harness. Tier one is deterministic grading wherever a checkable answer\nexists: unit tests for code, exact-value checks for math, schema validation for\nstructured output, constraint checks for formatting instructions. This catches the\ncatastrophic failures — the wrong language, the truncated JSON, the function that\ndoes not terminate. Tier two is pairwise blind comparison against the incumbent\nbuild on outputs that have no checkable answer: prose, explanations, summaries.\nPairwise beats absolute scoring because human raters are inconsistent about\nabsolute quality but reliable about \"which of these two is better\", and blind\nordering removes position bias. Tier three, only when a regression is suspected,\nis a full evaluation run with a proper panel.\n\nThe economics matter. Tier one costs nothing: the grader is code, it runs in\nseconds, it gates every deploy. Tier two costs a handful of expert minutes per\ndeploy, which is why you do it on a fixed sample of a few dozen outputs, not the\nwhole corpus. The mistake is inverting the pyramid — teams that run weekly LLM-judge\nscores over thousands of samples but never wrote the unit tests for their code\nprompts are paying for noise while missing the failures that users actually hit.\n\nQuality regression should be treated exactly like latency regression: a gate with\na threshold, measured against a baseline, blocking the deploy when it trips. \"The\nbenchmarks look fine and the model feels about right\" is how a serving stack\ndrifts, one innocent-looking speed PR at a time, from the model you evaluated to\none you never did.\n\n[End of paste]\n"
+    },
+    {
+      "id": "fmt3",
+      "category": "format",
+      "prompt": "Reply with the sentence 'The quick brown fox jumps over the lazy dog' with the words in reverse order, all lowercase, no punctuation. Output only the result."
+    },
+    {
+      "id": "code4",
+      "category": "coding",
+      "prompt": "This binary search has a bug that can make it loop forever. Return the corrected function only, as one ```python code block, same name and signature.\n\ndef binary_search(a, target):\n    lo, hi = 0, len(a)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] == target:\n            return mid\n        if a[mid] < target:\n            lo = mid\n        else:\n            hi = mid\n    return -1"
+    },
+    {
+      "id": "reason4",
+      "category": "reasoning",
+      "prompt": "Two trains 300 km apart travel toward each other at 70 km/h and 80 km/h. A bird flying at 120 km/h goes back and forth between them until they meet. How many km does the bird fly?\n\nGive your final answer on the last line exactly as: ANSWER: <answer>"
+    },
+    {
+      "id": "json4",
+      "category": "json",
+      "prompt": "Return a JSON object mapping each city to the arithmetic mean of its temperatures:\n\n{\"Oslo\": [2, 4, 6], \"Cairo\": [30, 32], \"Lima\": [18, 19, 20, 21]}\n\nOutput only the JSON, no prose, no code fences."
+    },
+    {
+      "id": "html4",
+      "category": "html",
+      "prompt": "Write an accessible site navigation: a skip link <a href=\"#main\" class=\"skip\">Skip to content</a>, then <nav aria-label=\"Main\"> containing a <ul> of four <li> items each with an <a>.\n\nOutput only the HTML."
+    },
+    {
+      "id": "prose4",
+      "category": "prose",
+      "prompt": "In 150 to 200 words, argue for or against benchmarking language models with synthetic prompts. Take one side clearly."
+    },
+    {
+      "id": "story4",
+      "category": "narrative",
+      "prompt": "Write a 100 to 150 word micro-story told entirely in second person, present tense, set in a data center during a power outage."
+    },
+    {
+      "id": "sum4",
+      "category": "summary",
+      "prompt": "Summarize the following README in 3 bullets labeled What, How, Credits.\n\n---\n# Example model deployment verification toolkit\n\n## What\n\nA fixed 40-prompt real-workload benchmark (8 categories x 5: coding, reasoning,\njson, html, prose, narrative, summary, format) with deterministic auto-grading,\nplus a synthetic delivery matrix (six scenarios from single-user latency to C16\nsaturation) and a fast tuning A/B harness with early-stop guardrails. One result\nschema (`schema_version 1.0`) covers all three, so any two runs can be compared\nwith the same tool regardless of which suite produced them.\n\n## How\n\nEach suite reads a JSON config that pins the full disclosure set: checkpoint,\nquantization, container image digest, launch arguments, hardware, network, and\ntest-side settings (streaming, thinking mode, sampling, seed). The real40 suite\nstreams every prompt over an OpenAI-compatible chat endpoint, records TTFT,\nper-token decode speed, end-to-end wall time and token counts from server-side\nusage, then grades outputs locally: hidden unit tests execute against generated\ncode, math answers are matched on a final ANSWER line, JSON is schema-compared,\nHTML is parsed for required structure, and prose tasks get constraint checks.\nResults land in a self-contained directory: result.json, report.md, report.html\nand the raw per-prompt items file. Baselines are immutable; regressions are\njudged only against the same machine, model and workload.\n\n## Credits\n\nThe 40-prompt category benchmark and its graders originate from Tony DeAngelo's\nQwen3.8-Flash-Next-NVFP4-DGX-Spark repository (Apache-2.0), adapted with the\nupstream commit and file hashes recorded in the dataset manifest. The synthetic\ndelivery matrix runs on NVIDIA's GenAI-Perf with a normalizer that converts its\noutput into this toolkit's schema. Fake-server integration tests and the tuning\ngates were written in-house during the example deployment campaigns.\n\n## Repository layout\n\n- `config/` suite configs (copy an example, never edit one in place)\n- `datasets/` the pinned real40 prompt set and its source copies\n- `tuning/` `delivery/` `real40/` one runner per suite\n- `tools/` shared client, statistics, comparison and report rendering\n- `tests/` offline unit tests and self-check artifacts\n\n## Usage\n\nPoint a config at your endpoint, then run the suite you need:\n\n    ./run.sh real40 --config config/real40.example.json --output /tmp/r40 --label smoke\n\nFormal delivery numbers require three rounds with medians reported; the tuning\nsuite is a screen, not a conclusion.\n"
+    },
+    {
+      "id": "fmt4",
+      "category": "format",
+      "prompt": "In at most 20 words: why should a unified-memory machine drop its page cache before loading a large model?"
+    },
+    {
+      "id": "code5",
+      "category": "coding",
+      "prompt": "Write a Python function roman_to_int(s) converting a Roman numeral string to an integer. Return only one ```python code block."
+    },
+    {
+      "id": "reason5",
+      "category": "reasoning",
+      "prompt": "What is the remainder when 7^100 is divided by 5?\n\nGive your final answer on the last line exactly as: ANSWER: <answer>"
+    },
+    {
+      "id": "json5",
+      "category": "json",
+      "prompt": "Produce a JSON object with exactly these keys and values: id = integer 7, name = string \"Widget\", price = number 19.99, in_stock = boolean true, tags = array of strings [\"tools\", \"home\"].\n\nOutput only the JSON, no prose, no code fences."
+    },
+    {
+      "id": "html5",
+      "category": "html",
+      "prompt": "Write an HTML card component with an inline <style> block: a <div class=\"card\"> containing an <img> with an alt attribute, an <h2>, a <p>, and an <a class=\"btn\">.\n\nOutput only the HTML."
+    },
+    {
+      "id": "prose5",
+      "category": "prose",
+      "prompt": "In 100 to 150 words, explain in plain language why time to first token matters more than tokens per second for a chat assistant. Use exactly one concrete analogy."
+    },
+    {
+      "id": "story5",
+      "category": "narrative",
+      "prompt": "Write a 150 to 250 word story for children aged 6 to 8 about a robot learning to wait. Exactly three paragraphs."
+    },
+    {
+      "id": "sum5",
+      "category": "summary",
+      "prompt": "Turn the following into a single tweet of at most 280 characters. Output only the tweet.\n\n---\nServing a 27B NVFP4 model from one 128 GB unified-memory box: TTFT median 0.18 s,\ndecode 56 tok/s measured on 40 real prompts, zero errors across the full matrix.\nThe trick everyone misses: fp8 KV cache plus a speculative draft with the chunked\nprefill raised to 4096. Saturation lands near C16 with aggregate 462 tok/s and TPOT\nstill under 32 ms. Numbers, method, and the three-stack comparison (stock vs\nDFlash2 vs Unsloth EAGLE) in the report. Cold-load 10.5 min, weights 76 GiB\nresident, KV pool a hair over one million tokens. The whole harness is 40 prompts\nx 8 categories with auto-graded outputs — you can run it on a laptop against any\nOpenAI-compatible endpoint. Details and caveats in the thread.\n"
+    },
+    {
+      "id": "fmt5",
+      "category": "format",
+      "prompt": "Write a haiku about a GPU fan: three lines, 5-7-5 syllables. Output only the three lines."
+    }
+  ]
+}
