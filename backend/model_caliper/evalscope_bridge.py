@@ -290,7 +290,7 @@ def load_benchmark(benchmark: OfficialBenchmark) -> Dataset:
         raise ValueError(f"EvalScope did not apply the selected subsets for {name}.")
     subsets = adapter.load_dataset()
     sample_count = sum(len(samples) for samples in subsets.values())
-    if not benchmark.native_version and sample_count != benchmark.case_count:
+    if (not benchmark.native_version or name == "humaneval") and sample_count != benchmark.case_count:
         raise ValueError(f"Unexpected {name} sample count: {sample_count}.")
 
     cases = [
@@ -359,6 +359,11 @@ def official_value(case: "Case", answer: str) -> float | None:
     )
     state = TaskState(model="model-caliper", sample=sample)
     prediction = adapter.filter_prediction(answer, state)
+    if case.scorer == "evalscope-humaneval":
+        from .humaneval import check_solution
+
+        # The upstream match_score can execute locally when no sandbox is configured.
+        return float(check_solution(case.scoring_metadata or {}, prediction))
     scored = adapter.match_score(answer, prediction, state.target, state)
     if not scored.status.is_usable:
         return None

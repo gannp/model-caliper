@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from model_caliper.api import create_app
 from model_caliper.datasets import Case
 from model_caliper.evalscope_bridge import evalscope_installed
+from model_caliper.humaneval import sandbox_available
 from model_caliper.performance_workload import prepare_load_inputs
 from model_caliper.test_config import DatasetSelection, PerformancePlan, QualityPlan
 
@@ -168,15 +169,19 @@ class PlanningTests(TestCase):
         model_scope = self.client.get(path, params={"kind": "quality", "hub": "modelscope"}).json()
         hf = self.client.get(path, params={"kind": "quality", "hub": "huggingface"}).json()
         self.assertEqual((len(model_scope), len(hf)), (3, 0))
+        code = sandbox_available()
         self.assertEqual(
-            [item["sample_limit"] for item in model_scope[0]["settings"]["datasets"]], [20, 10, 20, 10]
+            [item["sample_limit"] for item in model_scope[0]["settings"]["datasets"]],
+            [20, 10, 20, 10] + ([10] if code else []),
         )
         self.assertEqual(
-            [item["sample_limit"] for item in model_scope[1]["settings"]["datasets"]], [300, 198, 200, 30]
+            [item["sample_limit"] for item in model_scope[1]["settings"]["datasets"]],
+            [300, 198, 200, 30] + ([164] if code else []),
         )
         self.assertTrue(model_scope[1]["settings"]["datasets"][0]["stratified"])
         self.assertEqual(
-            [item["sample_limit"] for item in model_scope[2]["settings"]["datasets"]], [None] * 4
+            [item["sample_limit"] for item in model_scope[2]["settings"]["datasets"]],
+            [None] * (5 if code else 4),
         )
         for plan in model_scope:
             s = plan["settings"]
@@ -198,7 +203,7 @@ class PlanningTests(TestCase):
             self.assertIsNone(s["reasoning_effort"])
             self.assertIsNone(s["sample_limit"])
         self.assertTrue(
-            all(plan["settings"]["datasets"][-1]["dataset_id"] == "evalscope-aime25" for plan in model_scope)
+            all(plan["settings"]["datasets"][3]["dataset_id"] == "evalscope-aime25" for plan in model_scope)
         )
         for hub in ("modelscope", "huggingface"):
             datasets = self.client.get("/api/v1/datasets", params={"hub": hub}).json()
@@ -218,7 +223,9 @@ class PlanningTests(TestCase):
             "performance-real40",
             "performance-chinese32",
         ):
-            for version in (1, 2, 3) if key == "performance-real40" else (1, 2):
+            for version in (
+                (1, 2, 3) if key == "performance-real40" or key.startswith("quantization-") else (1, 2)
+            ):
                 identifier = uuid5(NAMESPACE_URL, f"urn:modelcaliper:built-in:v{version}:{key}")
                 self.assertEqual(self.client.delete(f"{path}/{identifier}").status_code, 403)
         personal = self.client.post(

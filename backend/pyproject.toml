@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-evalscope = ["evalscope[ifeval,ifbench]==1.15.1"]
+evalscope = ["evalscope[ifeval,ifbench]==1.15.1", "wasi-python==0.1.8"]
 
 [tool.setuptools.packages.find]
 include = ["model_caliper*"]

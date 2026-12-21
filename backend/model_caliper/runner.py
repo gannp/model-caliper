@@ -15,6 +15,7 @@ from pydantic import ValidationError
 from .dataset_cache import DatasetCache
 from .datasets import BINARY_METRICS, MAX_DATASET_CASES, Case, Dataset, DatasetRef, score
 from .evalscope_bridge import OfficialBenchmark, load_benchmark, official_value, require_evalscope
+from .humaneval import prepare_sandbox
 from .models import Deployment, Experiment, Workload
 from .performance_workload import Chat, estimated_reference_messages, prepare_load_inputs, prompt_digest
 from .results import Evidence, Performance, Run, RunDataset, RunInput, Side, performance
@@ -617,6 +618,10 @@ class Runner:
                         run.datasets, cases = frozen.datasets, frozen.cases
                     else:
                         run.datasets, cases = await self.prepare_quality(settings, sources)
+                    if any(case.scorer == "evalscope-humaneval" for case in cases):
+                        run.phase = "HumanEval · Python sandbox"
+                        commit([])
+                        await asyncio.to_thread(prepare_sandbox)
                 except ValueError as exc:
                     run.error = str(exc)
                     raise

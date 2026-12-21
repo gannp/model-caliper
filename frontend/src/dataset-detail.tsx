@@ -8,6 +8,7 @@ const requirements: Record<string, string> = {
   "需要工具调用与任务环境": "Requires tool calling and a task environment",
   "需要图像、音频、视频或其他专用执行入口": "Requires multimodal input or a specialized runner",
   "需要隔离的代码执行环境": "Requires a code sandbox",
+  "HumanEval 需要安装 wasi-python 隔离环境": "Install wasi-python on the server to enable HumanEval",
   "需要多轮推理适配": "Requires multi-turn inference",
   "需要额外配置裁判模型": "Requires a judge model",
   "需要提供数据集或专用数据源": "Requires a dataset or a specialized source",

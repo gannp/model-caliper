@@ -424,7 +424,12 @@ function TestParameters({ kind, deployment, datasets, datasetHub, running, pendi
             ? t("例如 中文推理回归", "e.g. Reasoning regression") : t("例如 API 并发容量", "e.g. API concurrency capacity")} />
           <small>{t("保存方案时使用此名称。", "Used as the name when saving the plan.")}</small>
         </label>
-        {kind === "quality" ? <BenchmarkPicker choices={choices} selected={selected} onChange={setSelected} /> : <>
+        {kind === "quality" ? <>
+          <BenchmarkPicker choices={choices} selected={selected} onChange={setSelected} />
+          {selected.some(item => item.dataset_id === "evalscope-humaneval") &&
+            <small className="field-wide">{t("HumanEval 在隔离环境中运行 Python 测试，每题限时 4 秒。每题生成一次时，通过率即 pass@1。",
+              "HumanEval runs Python tests in isolation with a 4-second limit per problem. With one generation per problem, the pass rate is pass@1.")}</small>}
+        </> : <>
           <label className="field"><span>{t("测试数据集", "Workload dataset")}<RequiredMark /></span>
             <select name="workload_dataset" required value={workloadDataset} onChange={(event) => {
               setWorkloadDataset(event.target.value as PerformanceDataset);
