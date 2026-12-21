@@ -25,6 +25,7 @@ from .evalscope_bridge import (
     evalscope_installed,
     source_url,
 )
+from .humaneval import sandbox_available
 
 log = logging.getLogger(__name__)
 
@@ -291,6 +292,9 @@ def catalog(preferred_hub: DatasetHub | None = None) -> dict[tuple[str, str], Ca
             if meta
             else "暂无题库说明"
         )
+        # Only this specific Python benchmark has a dedicated isolated scorer.
+        if name == "humaneval" and reason == "需要隔离的代码执行环境":
+            reason = None if sandbox_available() else "HumanEval 需要安装 wasi-python 隔离环境"
         repo, hub, revision, native_version = meta.get("dataset_id") or "", "modelscope", None, "catalog"
         if reason is None or (prefer_hf and meta):
             try:
@@ -364,7 +368,7 @@ def catalog(preferred_hub: DatasetHub | None = None) -> dict[tuple[str, str], Ca
                 count,
                 hub=hub,
                 native_version=native_version,
-                primary_metric=primary_metric(meta),
+                primary_metric="accuracy" if name == "humaneval" else primary_metric(meta),
             )
             option = benchmark.option.model_copy(update={"tags": localized})
         else:

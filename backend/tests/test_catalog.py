@@ -18,6 +18,7 @@ from model_caliper.evalscope_bridge import (
     load_benchmark,
     official_score,
 )
+from model_caliper.humaneval import sandbox_available
 
 
 class CatalogTests(TestCase):
@@ -79,7 +80,8 @@ class CatalogTests(TestCase):
                 self.assertTrue(rows[name].option.runnable)
                 self.assertIsNotNone(rows[name].benchmark)
         self.assertIn("指令遵循", rows["ifeval"].option.tags)
-        for name in ("humaneval", "arena_hard", "a_okvqa"):
+        self.assertEqual(rows["humaneval"].option.runnable, sandbox_available())
+        for name in ("arena_hard", "a_okvqa"):
             with self.subTest(name=name):
                 self.assertFalse(rows[name].option.runnable)
                 self.assertIsNone(rows[name].benchmark)
@@ -132,13 +134,19 @@ class CatalogTests(TestCase):
                 self.assertEqual(client.get("/api/v1/datasets?hub=other").status_code, 422)
                 self.assertFalse((root / "cache").exists())
 
-                hf_only = hf_rows["evalscope-humaneval"]
+                hf_only = next(
+                    row
+                    for row in hf_rows.values()
+                    if row["managed"]
+                    and not row["runnable"]
+                    and row["downloadable"]
+                    and ms_rows[row["id"]]["revision"] != row["revision"]
+                )
                 key = {"id": hf_only["id"], "revision": hf_only["revision"]}
 
                 def snapshot(source, path):
-                    self.assertEqual(
-                        (source.hub, source.repository), ("huggingface", "openai/openai_humaneval")
-                    )
+                    self.assertEqual(source.hub, "huggingface")
+                    self.assertIn(source.repository, hf_only["source"])
                     path.mkdir(parents=True)
                     fixture = path / "fixture.jsonl"
                     fixture.write_text('{"sample":"mock"}', encoding="utf-8")

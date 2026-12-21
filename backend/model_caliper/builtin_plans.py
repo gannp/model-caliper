@@ -8,11 +8,17 @@ from .test_config import DatasetSelection, PerformancePlan, QualityPlan, SavedTe
 
 PUBLISHED_AT = datetime(2026, 12, 15, tzinfo=UTC)
 PRESET_VERSION = 2
-PRESET_REVISIONS = {"performance-real40": 3}  # Public corpus v1.1
+PRESET_REVISIONS = {
+    "performance-real40": 3,  # Public corpus v1.1
+    "quantization-smoke": 3,
+    "quantization-text-initial": 3,
+    "quantization-text-full": 3,
+}
 REQUEST_DEADLINE_S = 15 * 60
 QUALITY_OUTPUT = 16 * 1024
 NATURAL_OUTPUT = 8 * 1024
 TEXT_BENCHMARKS = ("evalscope-mmlu-pro", "evalscope-gpqa-diamond", "evalscope-ifbench", "evalscope-aime25")
+HUMANEVAL = "evalscope-humaneval"
 
 # A template ID identifies a version of the workload. Keep old IDs protected when adding new versions.
 QUALITY_PRESETS = (
@@ -41,6 +47,11 @@ QUALITY_PRESETS = (
         (None, None, None, None),
     ),
 )
+CODE_PANELS = {
+    "quantization-smoke": ("量化快筛 · 70题", "Quantization smoke · 70 questions", 10),
+    "quantization-text-initial": ("量化初测 · 892题", "Quantization panel · 892 questions", 164),
+    "quantization-text-full": ("量化全量 · 12,724题", "Full quantization panel · 12,724 questions", None),
+}
 PERFORMANCE_PRESETS = (
     (
         "performance-short",
@@ -115,10 +126,16 @@ BUILT_IN_IDS = frozenset(
 
 
 def built_in_plan(
-    key: str, settings: QualityPlan | PerformancePlan, name_en: str, zh: str, en: str
+    key: str,
+    settings: QualityPlan | PerformancePlan,
+    name_en: str,
+    zh: str,
+    en: str,
+    *,
+    version: int | None = None,
 ) -> SavedTestPlan:
     return SavedTestPlan(
-        id=preset_id(key, PRESET_REVISIONS.get(key, PRESET_VERSION)),
+        id=preset_id(key, version or PRESET_REVISIONS.get(key, PRESET_VERSION)),
         created_at=PUBLISHED_AT,
         settings=settings,
         built_in=True,
@@ -155,6 +172,16 @@ def built_in_plans(kind: TestKind, hub: DatasetHub) -> list[SavedTestPlan]:
     plans = []
     if all(identifier in revisions for identifier in TEXT_BENCHMARKS):
         for key, name, name_en, zh, en, counts in QUALITY_PRESETS:
+            benchmarks = TEXT_BENCHMARKS
+            version = PRESET_VERSION
+            if HUMANEVAL in revisions:
+                name, name_en, code_limit = CODE_PANELS[key]
+                version = PRESET_REVISIONS[key]
+                benchmarks += (HUMANEVAL,)
+                counts += (code_limit,)
+                total = code_limit or 164
+                zh += f"另含 HumanEval {total} 题，隔离执行 Python 测试。"
+                en += f" Includes {total} HumanEval problems with sandboxed Python checks."
             selections = tuple(
                 DatasetSelection(
                     dataset_id=identifier,
@@ -162,7 +189,7 @@ def built_in_plans(kind: TestKind, hub: DatasetHub) -> list[SavedTestPlan]:
                     sample_limit=count,
                     stratified=identifier == "evalscope-mmlu-pro" and count is not None,
                 )
-                for identifier, count in zip(TEXT_BENCHMARKS, counts, strict=True)
+                for identifier, count in zip(benchmarks, counts, strict=True)
             )
             settings = QualityPlan(
                 name=name,
@@ -184,6 +211,7 @@ def built_in_plans(kind: TestKind, hub: DatasetHub) -> list[SavedTestPlan]:
                     name_en,
                     "每题输出上限 16K，超时 15 分钟。思考可能占用输出额度。" + zh,
                     "16K output cap and 15 minutes per request. Reasoning may count toward the cap. " + en,
+                    version=version,
                 )
             )
     return plans

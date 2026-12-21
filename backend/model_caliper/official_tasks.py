@@ -38,6 +38,8 @@ def execute_official_task(values: dict[str, Any]) -> dict[str, Any]:
     from evalscope.utils.resource_utils import load_benchmark_data
 
     task = TaskConfig.model_validate(values)
+    if "humaneval" in task.datasets and not (task.sandbox and task.sandbox.enabled):
+        raise ValueError("HumanEval native tasks require an enabled sandbox. The web workbench uses WASI.")
     if task.eval_backend != EvalBackend.NATIVE:
         return run_task(task)
     get_benchmark = registry.get_benchmark
